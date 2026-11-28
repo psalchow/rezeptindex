@@ -20,8 +20,14 @@ export interface AppOptions {
 export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const app = Fastify({
     logger: opts.logger ?? false,
-    // Hop count is supported at runtime; Fastify's typings omit number.
-    trustProxy: opts.config.trustProxy as unknown as boolean,
+    // Fastify >=5.12 fails closed for a numeric trustProxy, so trust the first N hops explicitly.
+    trustProxy: (_addr: string, hop: number) => hop < opts.config.trustProxy,
+  })
+  app.addHook('onSend', async (_req, reply) => {
+    reply.header('X-Content-Type-Options', 'nosniff')
+    reply.header('X-Frame-Options', 'DENY')
+    reply.header('Referrer-Policy', 'same-origin')
+    reply.header('Content-Security-Policy', "frame-ancestors 'none'")
   })
   await app.register(fastifyCookie)
   await app.register(fastifyRateLimit, { global: false })

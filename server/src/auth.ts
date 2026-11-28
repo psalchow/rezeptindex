@@ -13,6 +13,7 @@ declare module 'fastify' {
   }
 }
 
+const GLOBAL_LOGIN_MAX_PER_MIN = 20
 export const COOKIE_NAME = 'sid'
 const COOKIE_MAX_AGE_S = 90 * 24 * 60 * 60
 
@@ -44,10 +45,20 @@ export async function authRoutes(
   opts: { db: Database.Database; cookieSecure: boolean },
 ): Promise<void> {
   const { db, cookieSecure } = opts
+  // Global cap across all IPs (fixed 1-minute window), on top of per-IP 5/min.
+  let windowStart = 0
+  let count = 0
+  const globalLoginCap = async (_req: FastifyRequest, reply: FastifyReply): Promise<void> => {
+    const now = Date.now()
+    if (now - windowStart >= 60_000) { windowStart = now; count = 0 }
+    if (++count > GLOBAL_LOGIN_MAX_PER_MIN) {
+      return reply.code(429).header('Retry-After', '60').send({ error: 'too_many_requests' })
+    }
+  }
 
   app.post(
     '/api/auth/login',
-    { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } },
+    { config: { rateLimit: { max: 5, timeWindow: '1 minute' } }, preHandler: globalLoginCap },
     async (request, reply) => {
       const parsed = loginBody.safeParse(request.body)
       if (!parsed.success) return reply.code(400).send({ error: 'bad_request' })

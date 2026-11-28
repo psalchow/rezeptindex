@@ -78,6 +78,30 @@ describe('auth', () => {
     expect(me.statusCode).toBe(401)
   })
 
+  it('global cap: 21st login within a minute from rotating IPs -> 429', async () => {
+    const codes: number[] = []
+    for (let i = 1; i <= 21; i++) {
+      const res = await app.inject({
+        method: 'POST', url: '/api/auth/login',
+        headers: { 'x-forwarded-for': `10.0.0.${i}` },
+        payload: { username: 'anna', password: 'wrong' },
+      })
+      codes.push(res.statusCode)
+    }
+    expect(codes.slice(0, 20).every((c) => c === 401)).toBe(true)
+    expect(codes[20]).toBe(429)
+  })
+
+  it('security headers on all responses', async () => {
+    for (const url of ['/healthz', '/api/auth/me', '/nope']) {
+      const res = await app.inject({ method: 'GET', url })
+      expect(res.headers['x-content-type-options']).toBe('nosniff')
+      expect(res.headers['x-frame-options']).toBe('DENY')
+      expect(res.headers['referrer-policy']).toBe('same-origin')
+      expect(res.headers['content-security-policy']).toBe("frame-ancestors 'none'")
+    }
+  })
+
   it('6th login attempt within a minute -> 429', async () => {
     const codes: number[] = []
     for (let i = 0; i < 6; i++) codes.push((await login('wrong-password')).statusCode)
