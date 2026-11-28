@@ -3,12 +3,9 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider, useQuery }
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { api, UnauthorizedError } from './api'
 import Header from './components/Header'
+import DetailPage from './pages/DetailPage'
 import ListPage from './pages/ListPage'
 import LoginPage from './pages/LoginPage'
-
-function DetailPage() {
-  return <p className="text-gray-500">Rezeptdetails folgen.</p>
-}
 
 function RequireAuth() {
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
