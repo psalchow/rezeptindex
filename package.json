@@ -1,0 +1,11 @@
+{
+  "name": "rezeptindex",
+  "private": true,
+  "type": "module",
+  "workspaces": ["scripts"],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "import": "npm run import -w scripts --"
+  }
+}
