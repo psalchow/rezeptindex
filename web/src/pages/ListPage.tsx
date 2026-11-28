@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import RecipeCard from '../components/RecipeCard'
@@ -17,7 +17,17 @@ export default function ListPage() {
   const [text, setText] = useState(urlQ)
   const q = useDebounced(text.trim(), 250)
 
+  // last q this page wrote to the URL; a different urlQ means an external change
+  const written = useRef(urlQ)
   useEffect(() => {
+    if (urlQ !== written.current) {
+      written.current = urlQ
+      setText(urlQ)
+    }
+  }, [urlQ])
+
+  useEffect(() => {
+    written.current = q
     setParams((p) => {
       const next = new URLSearchParams(p)
       if (q) next.set('q', q); else next.delete('q')
@@ -45,7 +55,7 @@ export default function ListPage() {
 
   const sentinel = useInfiniteScroll(
     () => { if (!query.isFetchingNextPage) void query.fetchNextPage() },
-    !!query.hasNextPage && !query.isFetching,
+    !!query.hasNextPage && !query.isFetching && !query.isFetchNextPageError,
   )
 
   const items = query.data?.pages.flatMap((p) => p.items) ?? []
@@ -59,7 +69,7 @@ export default function ListPage() {
       </div>
       {query.isPending ? (
         <p className="text-center text-gray-500">Laden…</p>
-      ) : query.isError ? (
+      ) : query.isError && !query.data ? (
         <p className="text-center text-red-600">Fehler beim Laden.</p>
       ) : items.length === 0 ? (
         <p className="text-center text-gray-500">Keine Rezepte gefunden</p>
@@ -69,6 +79,14 @@ export default function ListPage() {
         </div>
       )}
       <div ref={sentinel} className="h-10" />
+      {query.isFetchNextPageError && (
+        <p className="text-center text-red-600">
+          Fehler beim Laden.{' '}
+          <button type="button" className="underline" onClick={() => void query.fetchNextPage()}>
+            Erneut versuchen
+          </button>
+        </p>
+      )}
       {query.isFetchingNextPage && <p className="text-center text-gray-500">Laden…</p>}
       <ScrollTopButton />
     </>
