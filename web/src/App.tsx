@@ -34,7 +34,7 @@ export default function App() {
   const [client] = useState(() => {
     const onError = (err: unknown) => {
       if (err instanceof UnauthorizedError) {
-        client.setQueryData(['me'], undefined)
+        client.removeQueries({ queryKey: ['me'] })
         navigate('/login', { replace: true })
       }
     }
