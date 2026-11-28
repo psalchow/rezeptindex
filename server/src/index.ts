@@ -9,3 +9,11 @@ const db = openDb(config.dbPath)
 const store = RecipeStore.fromFile(join(config.dataDir, 'recipes.json'))
 const app = await buildApp({ config, db, store, logger: true })
 await app.listen({ host: '0.0.0.0', port: config.port })
+
+const shutdown = async () => {
+  await app.close()
+  db.close()
+  process.exit(0)
+}
+process.once('SIGTERM', shutdown)
+process.once('SIGINT', shutdown)

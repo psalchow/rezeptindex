@@ -1,0 +1,15 @@
+services:
+  rezeptindex:
+    image: rezeptindex:latest
+    build: .
+    container_name: rezeptindex
+    init: true
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/data
+    environment:
+      COOKIE_SECURE: "true"
+      # Anzahl Reverse-Proxy-Hops (Standard 1)
+      TRUST_PROXY: "1"
+    restart: unless-stopped

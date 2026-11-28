@@ -5,3 +5,4 @@ data/
 *.db
 .superpowers/
 *.tsbuildinfo
+*.tar.gz
