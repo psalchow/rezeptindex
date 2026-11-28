@@ -52,7 +52,7 @@ mkdir -p data && chown 1000:1000 data
 
 Auf der Synology per SSH: `sudo chown 1000:1000 /volume1/docker/rezeptindex/data` (Pfad anpassen). Legt Docker den Ordner selbst an, gehört er root; ein per File Station angelegter Ordner gehört meist admin. In beiden Fällen kann der Server die Datenbank nicht öffnen.
 
-Das Compose-File veröffentlicht Port 3000 und legt die Datenbank in `./data` (Volume `/data`) ab. `COOKIE_SECURE=true` ist gesetzt, die App ist daher nur über HTTPS nutzbar (z. B. hinter dem Reverse Proxy). Zum Testen über HTTP: `COOKIE_SECURE: "false"` setzen.
+Das Compose-File veröffentlicht Port 3000 nur auf `127.0.0.1` (der Reverse Proxy läuft auf demselben NAS; so ist die App nicht direkt aus dem LAN erreichbar; das Proxy-Ziel bleibt `http://localhost:3000`) und legt die Datenbank in `./data` (Volume `/data`) ab. `COOKIE_SECURE=true` ist gesetzt, die App ist daher nur über HTTPS nutzbar (z. B. hinter dem Reverse Proxy). Zum Testen über HTTP: `COOKIE_SECURE: "false"` setzen.
 
 ### Variante A: lokal bauen, Image auf die Synology importieren
 
@@ -63,11 +63,15 @@ npm run docker:build:amd64   # docker buildx build --platform linux/amd64 ... --
 npm run docker:save          # erzeugt rezeptindex.tar.gz
 ```
 
-In DSM: Container Manager -> Image -> Hinzufügen/Importieren -> `rezeptindex.tar.gz` wählen. Danach Container bzw. Projekt (Compose) mit dem `docker-compose.yml` aus diesem Repo anlegen (Port 3000, Volume `/data` auf einen Ordner, `COOKIE_SECURE=true`).
+In DSM: Container Manager -> Image -> Hinzufügen/Importieren -> `rezeptindex.tar.gz` wählen. Danach Container bzw. Projekt (Compose) mit dem `docker-compose.yml` aus diesem Repo anlegen und mit `docker compose up -d --no-build` starten (sonst baut Compose das Image neu; alternativ die `build: .`-Zeile entfernen) (Port 3000, Volume `/data` auf einen Ordner, `COOKIE_SECURE=true`).
 
 ### Variante B: direkt auf der Synology bauen
 
 Repo (inkl. `server/data/`, das nicht im Git liegt) in einen Ordner der Synology kopieren. Container Manager -> Projekt -> Erstellen, Pfad = Repo-Ordner, vorhandene `docker-compose.yml` verwenden. Der Build läuft dann auf der Synology.
+
+## Offline
+
+Bereits angesehene Rezepte sind meist auch offline lesbar; Änderungen (Merkliste, Kochprotokoll) brauchen eine Verbindung.
 
 ## Reverse Proxy und HTTPS (Synology)
 
@@ -96,7 +100,7 @@ Das Passwort wird interaktiv abgefragt. Nicht-interaktiv: `docker exec -e PASSWO
 
 ## Backup
 
-Der Ordner muss uid 1000 gehören (s. Docker). Alle veränderlichen Daten liegen in der SQLite-Datei `./data/rezeptindex.db` (Volume `/data`). Zum Sichern genügt es, diesen Ordner zu kopieren (am besten bei gestopptem Container oder per Synology Hyper Backup). Rezepte und Bilder sind im Image enthalten.
+Der Ordner muss uid 1000 gehören (s. Docker). Alle veränderlichen Daten liegen in der SQLite-Datei `./data/rezeptindex.db` (Volume `/data`). Zum Sichern genügt es, diesen Ordner zu kopieren; die Dateien `rezeptindex.db-wal` und `rezeptindex.db-shm` gehören zum Backup (am besten bei gestopptem Container oder per Synology Hyper Backup). Rezepte und Bilder sind im Image enthalten.
 
 ## PWA installieren (Android)
 
