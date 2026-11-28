@@ -3,11 +3,9 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider, useQuery }
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { api, UnauthorizedError } from './api'
 import Header from './components/Header'
+import ListPage from './pages/ListPage'
 import LoginPage from './pages/LoginPage'
 
-function ListPage() {
-  return <p className="text-gray-500">Rezeptliste folgt.</p>
-}
 function DetailPage() {
   return <p className="text-gray-500">Rezeptdetails folgen.</p>
 }
