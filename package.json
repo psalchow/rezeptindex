@@ -2,7 +2,7 @@
   "name": "rezeptindex",
   "private": true,
   "type": "module",
-  "workspaces": ["scripts"],
+  "workspaces": ["scripts", "server"],
   "scripts": {
     "test": "npm test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
