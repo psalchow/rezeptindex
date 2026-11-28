@@ -5,7 +5,15 @@ import { openDb } from './db.js'
 import { RecipeStore } from './recipes.js'
 
 const config = loadConfig()
-const db = openDb(config.dbPath)
+let db: ReturnType<typeof openDb>
+try {
+  db = openDb(config.dbPath)
+} catch (err) {
+  console.error(
+    `DB_PATH ${config.dbPath} nicht beschreibbar – Ordner muss uid 1000 gehören (${(err as Error).message})`,
+  )
+  process.exit(1)
+}
 const store = RecipeStore.fromFile(join(config.dataDir, 'recipes.json'))
 const app = await buildApp({ config, db, store, logger: true })
 await app.listen({ host: '0.0.0.0', port: config.port })
