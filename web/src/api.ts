@@ -11,11 +11,28 @@ export interface CookedEntry { id: number; cookedOn: string; note: string }
 export interface RecipeDetail extends Omit<Recipe, 'index'> { bookmarked: boolean; cooked: CookedEntry[] }
 export interface RecipePage { total: number; items: RecipeSummary[] }
 
-export class UnauthorizedError extends Error {
+export class HttpError extends Error {
+  readonly status: number
+  constructor(status: number, message = `HTTP ${status}`) {
+    super(message)
+    this.name = 'HttpError'
+    this.status = status
+  }
+}
+
+export class UnauthorizedError extends HttpError {
   constructor() {
-    super('unauthorized')
+    super(401, 'unauthorized')
     this.name = 'UnauthorizedError'
   }
+}
+
+export const httpStatus = (err: unknown): number | undefined => (err instanceof HttpError ? err.status : undefined)
+
+/** Drop the service worker's per-user caches (api + images). */
+export function clearSwCaches(): void {
+  if (typeof window === 'undefined' || !('caches' in window)) return
+  for (const name of ['api', 'images']) void caches.delete(name).catch(() => {})
 }
 
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -23,7 +40,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   if (init.body !== undefined && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
   const res = await fetch(path, { ...init, headers, credentials: 'same-origin' })
   if (res.status === 401) throw new UnauthorizedError()
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) throw new HttpError(res.status)
   if (res.status === 204) return undefined as T
   return (await res.json()) as T
 }

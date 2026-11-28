@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
-import { api } from '../api'
+import { api, clearSwCaches } from '../api'
 
 export default function Header({ username }: { username: string }) {
   const qc = useQueryClient()
@@ -9,9 +9,7 @@ export default function Header({ username }: { username: string }) {
     mutationFn: api.logout,
     onSettled: () => {
       qc.clear()
-      if ('caches' in window) {
-        for (const name of ['api', 'images']) void caches.delete(name).catch(() => {})
-      }
+      clearSwCaches()
       navigate('/login', { replace: true })
     },
   })

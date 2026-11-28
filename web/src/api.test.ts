@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { api, request, thumbUrl, UnauthorizedError } from './api'
+import { api, httpStatus, request, thumbUrl, UnauthorizedError } from './api'
 
 function mockFetch(res: Response) {
   const f = vi.fn().mockResolvedValue(res)
@@ -19,6 +19,12 @@ describe('request', () => {
     const p = request('/api/recipes')
     await expect(p).rejects.toBeInstanceOf(Error)
     await expect(p).rejects.not.toBeInstanceOf(UnauthorizedError)
+  })
+  it('non-ok -> HttpError with numeric status', async () => {
+    mockFetch(new Response('nope', { status: 404 }))
+    await expect(request('/api/recipes/x')).rejects.toMatchObject({ status: 404 })
+    expect(httpStatus(new UnauthorizedError())).toBe(401)
+    expect(httpStatus(new Error('x'))).toBeUndefined()
   })
   it('200 -> parsed JSON', async () => {
     mockFetch(new Response(JSON.stringify({ username: 'a' }), { status: 200 }))

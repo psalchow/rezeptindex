@@ -64,7 +64,7 @@ export default function ListPage() {
   return (
     <>
       <div className="sticky top-[52px] z-10 -mx-4 -mt-4 mb-4 space-y-2 bg-gray-50 px-4 py-3 shadow-sm">
-        <h1 className="text-lg font-semibold">{total === undefined ? 'Rezepte' : `${total} Rezepte`}</h1>
+        <h1 className="text-lg font-semibold">{total === undefined ? 'Rezepte' : `${total} ${total === 1 ? 'Rezept' : 'Rezepte'}`}</h1>
         <SearchBar value={text} onChange={setText} bookmarked={bookmarked} onBookmarked={setBookmarked} />
       </div>
       {query.isPending ? (

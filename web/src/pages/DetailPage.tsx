@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router-dom'
-import { api, fullUrl } from '../api'
+import { api, fullUrl, httpStatus } from '../api'
 import BookmarkButton from '../components/BookmarkButton'
 import CookedLog from '../components/CookedLog'
 
@@ -10,14 +10,14 @@ export default function DetailPage() {
   const q = useQuery({
     queryKey: ['recipe', id],
     queryFn: () => api.recipe(id),
-    retry: (n, err) => !(err instanceof Error && err.message === 'HTTP 404') && n < 2,
+    retry: (n, err) => ![401, 404].includes(httpStatus(err) ?? 0) && n < 2,
   })
 
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))
 
   if (q.isPending) return <p className="p-6 text-center text-gray-500">Laden…</p>
   if (q.isError) {
-    const notFound = q.error.message === 'HTTP 404'
+    const notFound = httpStatus(q.error) === 404
     return (
       <div className="p-6 text-center">
         <p className="text-red-600">{notFound ? 'Rezept nicht gefunden' : 'Rezept konnte nicht geladen werden.'}</p>

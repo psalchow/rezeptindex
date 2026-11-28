@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
-import { api, UnauthorizedError } from './api'
+import { api, clearSwCaches, UnauthorizedError } from './api'
 import Header from './components/Header'
 import DetailPage from './pages/DetailPage'
 import ListPage from './pages/ListPage'
@@ -12,11 +12,11 @@ function RequireAuth() {
   if (me.isPending) return <p className="p-6 text-center text-gray-500">Laden…</p>
   if (me.isError) {
     if (me.error instanceof UnauthorizedError) return <Navigate to="/login" replace />
-    return <p className="p-6 text-center text-red-600">Server nicht erreichbar.</p>
+    // Offline/network error: keep cached content readable.
   }
   return (
     <>
-      <Header username={me.data.username} />
+      <Header username={me.data?.username ?? ''} />
       <main className="mx-auto max-w-[1100px] p-4">
         <Outlet />
       </main>
@@ -29,6 +29,7 @@ export default function App() {
   const [client] = useState(() => {
     const onError = (err: unknown) => {
       if (err instanceof UnauthorizedError) {
+        clearSwCaches()
         client.removeQueries({ queryKey: ['me'] })
         navigate('/login', { replace: true })
       }
