@@ -14,7 +14,11 @@ export interface AppOptions {
 }
 
 export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
-  const app = Fastify({ logger: opts.logger ?? false, trustProxy: true })
+  const app = Fastify({
+    logger: opts.logger ?? false,
+    // Hop count is supported at runtime; Fastify's typings omit number.
+    trustProxy: opts.config.trustProxy as unknown as boolean,
+  })
   await app.register(fastifyCookie)
   await app.register(fastifyRateLimit, { global: false })
   app.decorate('db', opts.db)

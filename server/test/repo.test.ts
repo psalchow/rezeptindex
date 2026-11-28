@@ -24,16 +24,25 @@ describe('openDb', () => {
   })
 })
 
+describe('loadConfig TRUST_PROXY', () => {
+  it('overrides and falls back to 1 when invalid', () => {
+    expect(loadConfig({ TRUST_PROXY: '2' }).trustProxy).toBe(2)
+    expect(loadConfig({ TRUST_PROXY: '0' }).trustProxy).toBe(0)
+    for (const bad of ['', 'abc', '-1', '1.5']) expect(loadConfig({ TRUST_PROXY: bad }).trustProxy).toBe(1)
+  })
+})
+
 describe('loadConfig', () => {
   it('Defaults', () => {
     const c = loadConfig({})
     expect(c.port).toBe(3000)
     expect(c.cookieSecure).toBe(true)
+    expect(c.trustProxy).toBe(1)
     expect(c.dataDir.endsWith('server/data')).toBe(true)
   })
   it('Env überschreibt', () => {
     const c = loadConfig({ PORT: '8080', DB_PATH: '/x/db', DATA_DIR: '/d', WEB_DIST: '/w', COOKIE_SECURE: 'false' })
-    expect(c).toEqual({ port: 8080, dbPath: '/x/db', dataDir: '/d', webDist: '/w', cookieSecure: false })
+    expect(c).toEqual({ port: 8080, dbPath: '/x/db', dataDir: '/d', webDist: '/w', cookieSecure: false, trustProxy: 1 })
   })
 })
 

@@ -83,4 +83,18 @@ describe('auth', () => {
     for (let i = 0; i < 6; i++) codes.push((await login('wrong-password')).statusCode)
     expect(codes).toEqual([401, 401, 401, 401, 401, 429])
   })
+
+  it('spoofed leftmost X-Forwarded-For does not bypass rate limit', async () => {
+    const codes: number[] = []
+    for (let i = 0; i < 6; i++) {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/auth/login',
+        headers: { 'x-forwarded-for': `1.2.3.${i}, 203.0.113.9` },
+        payload: { username: 'anna', password: 'wrong-password' },
+      })
+      codes.push(res.statusCode)
+    }
+    expect(codes).toEqual([401, 401, 401, 401, 401, 429])
+  })
 })
