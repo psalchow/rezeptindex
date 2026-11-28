@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { isApiRequest, isAuthRequest, isImageRequest } from './src/sw-routes'
 
 export default defineConfig({
   plugins: [
@@ -30,7 +31,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api/, /^\/healthz/],
         runtimeCaching: [
           {
-            urlPattern: /^\/api\/images\//,
+            urlPattern: isImageRequest,
             handler: 'CacheFirst',
             options: {
               cacheName: 'images',
@@ -38,9 +39,9 @@ export default defineConfig({
               cacheableResponse: { statuses: [200] },
             },
           },
-          { urlPattern: /^\/api\/auth\//, handler: 'NetworkOnly' },
+          { urlPattern: isAuthRequest, handler: 'NetworkOnly' },
           {
-            urlPattern: /^\/api\//,
+            urlPattern: isApiRequest,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api',

@@ -9,6 +9,9 @@ export default function Header({ username }: { username: string }) {
     mutationFn: api.logout,
     onSettled: () => {
       qc.clear()
+      if ('caches' in window) {
+        for (const name of ['api', 'images']) void caches.delete(name).catch(() => {})
+      }
       navigate('/login', { replace: true })
     },
   })
