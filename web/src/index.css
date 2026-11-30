@@ -1,10 +1,28 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fraunces/wght.css";
+@import "@fontsource-variable/fraunces/wght-italic.css";
 
+/* Farbwelt angelehnt an das Buchcover (Petrol + Creme), Akzent Paprika */
 @theme {
-  --color-primary: #4e8ef7;
-  --color-primary-dark: #3a76dc;
+  --color-paper: #f6f1e7;
+  --color-surface: #fffdf9;
+  --color-ink: #2b2623;
+  --color-muted: #7b7166;
+  --color-line: #e7dfd0;
+  --color-primary: #1d5767;
+  --color-primary-dark: #163f4b;
+  --color-primary-soft: #e3eef0;
+  --color-accent: #c0502c;
+  --color-accent-soft: #f8e6dd;
+  --color-herb: #5c7634;
+  --color-herb-soft: #ebf0dc;
+  --font-serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
 }
 
 body {
-  @apply bg-gray-50 text-gray-900 antialiased;
+  @apply bg-paper text-ink antialiased;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
 }

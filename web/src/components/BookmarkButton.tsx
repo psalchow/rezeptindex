@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { api, type RecipeDetail, type RecipePage } from '../api'
+import { BookmarkIcon } from './Icons'
 
 export default function BookmarkButton({
-  recipeId, bookmarked, size = 24,
+  recipeId, bookmarked, size = 22,
 }: { recipeId: string; bookmarked: boolean; size?: number }) {
   const qc = useQueryClient()
   const mutation = useMutation({
@@ -38,17 +39,15 @@ export default function BookmarkButton({
       type="button"
       aria-label={bookmarked ? 'Lesezeichen entfernen' : 'Lesezeichen setzen'}
       aria-pressed={bookmarked}
+      title={bookmarked ? 'Möchte ich kochen – entfernen' : 'Möchte ich kochen'}
       onClick={(e) => {
         e.stopPropagation()
         e.preventDefault()
         mutation.mutate(!bookmarked)
       }}
-      className="shrink-0 rounded p-1 text-primary hover:bg-black/5"
+      className={`shrink-0 rounded-full p-2 transition hover:bg-accent-soft ${bookmarked ? 'text-accent' : 'text-muted/60 hover:text-accent'}`}
     >
-      <svg width={size} height={size} viewBox="0 0 24 24" fill={bookmarked ? 'currentColor' : 'none'}
-        stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden="true">
-        <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" />
-      </svg>
+      <BookmarkIcon size={size} filled={bookmarked} />
     </button>
   )
 }

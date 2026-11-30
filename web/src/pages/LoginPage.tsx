@@ -21,13 +21,18 @@ export default function LoginPage() {
     login.mutate()
   }
 
-  const field = 'w-full rounded border border-gray-300 px-3 py-2 focus:border-primary focus:outline-none'
+  const field = 'mt-1 w-full rounded-xl border border-line bg-paper/60 px-3.5 py-2.5 outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15'
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-lg bg-white p-6 shadow">
-        <h1 className="text-center text-2xl font-semibold text-primary">RezeptIndex</h1>
-        <label className="block text-sm">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-primary px-4 py-10">
+      <div className="mb-8 text-center text-[#f6efe0]">
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#f6efe0]/70">1000 Rezepte aus aller Welt</p>
+        <h1 className="mt-2 font-serif text-5xl font-semibold tracking-tight">
+          Rezept<span className="font-normal italic">Index</span>
+        </h1>
+      </div>
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-3xl bg-surface p-7 shadow-2xl shadow-black/25">
+        <label className="block text-sm font-medium text-ink/80">
           Benutzername
           <input
             className={field}
@@ -38,7 +43,7 @@ export default function LoginPage() {
             required
           />
         </label>
-        <label className="block text-sm">
+        <label className="block text-sm font-medium text-ink/80">
           Passwort
           <input
             className={field}
@@ -50,12 +55,12 @@ export default function LoginPage() {
           />
         </label>
         {login.isError && (
-          <p role="alert" className="text-sm text-red-600">Anmeldung fehlgeschlagen</p>
+          <p role="alert" className="text-sm text-accent">Anmeldung fehlgeschlagen</p>
         )}
         <button
           type="submit"
           disabled={login.isPending}
-          className="w-full rounded bg-primary py-2 font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+          className="w-full rounded-full bg-primary py-3 font-medium text-white shadow-sm transition hover:bg-primary-dark disabled:opacity-60"
         >
           Anmelden
         </button>

@@ -9,15 +9,15 @@ import LoginPage from './pages/LoginPage'
 
 function RequireAuth() {
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
-  if (me.isPending) return <p className="p-6 text-center text-gray-500">Laden…</p>
+  if (me.isPending) return <p className="p-6 text-center text-muted">Laden…</p>
   if (me.isError) {
     if (me.error instanceof UnauthorizedError) return <Navigate to="/login" replace />
     // Offline/network error: keep cached content readable.
   }
   return (
     <>
-      <Header username={me.data?.username ?? ''} />
-      <main className="mx-auto max-w-[1100px] p-4">
+      <Header />
+      <main className="mx-auto max-w-[1100px] px-4 pb-16">
         <Outlet />
       </main>
     </>

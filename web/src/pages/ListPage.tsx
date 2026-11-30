@@ -61,33 +61,43 @@ export default function ListPage() {
   const items = query.data?.pages.flatMap((p) => p.items) ?? []
   const total = query.data?.pages[0]?.total
 
+  const title = total === undefined ? 'Rezepte' : `${total} ${total === 1 ? 'Rezept' : 'Rezepte'}`
+  const subtitle = bookmarked ? 'die ich mal kochen möchte' : q ? `für „${q}“` : 'aus aller Welt'
+
   return (
     <>
-      <div className="sticky top-[52px] z-10 -mx-4 -mt-4 mb-4 space-y-2 bg-gray-50 px-4 py-3 shadow-sm">
-        <h1 className="text-lg font-semibold">{total === undefined ? 'Rezepte' : `${total} ${total === 1 ? 'Rezept' : 'Rezepte'}`}</h1>
+      <div className="sticky top-14 z-10 -mx-4 mb-3 bg-paper px-4 pb-4 pt-5">
+        <h1 className="mb-3 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          {title} <span className="font-normal italic text-muted">{subtitle}</span>
+        </h1>
         <SearchBar value={text} onChange={setText} bookmarked={bookmarked} onBookmarked={setBookmarked} />
       </div>
       {query.isPending ? (
-        <p className="text-center text-gray-500">Laden…</p>
+        <p className="py-10 text-center text-muted">Laden…</p>
       ) : query.isError && !query.data ? (
-        <p className="text-center text-red-600">Fehler beim Laden.</p>
+        <p className="py-10 text-center text-accent">Fehler beim Laden.</p>
       ) : items.length === 0 ? (
-        <p className="text-center text-gray-500">Keine Rezepte gefunden</p>
+        <div className="py-16 text-center">
+          <p className="font-serif text-xl text-ink">Keine Rezepte gefunden</p>
+          <p className="mt-1 text-sm text-muted">
+            {bookmarked ? 'Setze ein Lesezeichen bei Rezepten, die du mal kochen möchtest.' : 'Versuch es mit einem anderen Suchbegriff.'}
+          </p>
+        </div>
       ) : (
-        <div className="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
           {items.map((r) => <RecipeCard key={r.id} recipe={r} />)}
         </div>
       )}
       <div ref={sentinel} className="h-10" />
       {query.isFetchNextPageError && (
-        <p className="text-center text-red-600">
+        <p className="text-center text-accent">
           Fehler beim Laden.{' '}
           <button type="button" className="underline" onClick={() => void query.fetchNextPage()}>
             Erneut versuchen
           </button>
         </p>
       )}
-      {query.isFetchingNextPage && <p className="text-center text-gray-500">Laden…</p>}
+      {query.isFetchingNextPage && <p className="text-center text-muted">Laden…</p>}
       <ScrollTopButton />
     </>
   )
