@@ -3,20 +3,19 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "scripts",
     "server",
     "web"
   ],
   "scripts": {
     "test": "npm test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
-    "import": "npm run import -w scripts --",
     "dev": "concurrently -n server,web \"npm run dev:server\" \"npm run dev -w web\"",
     "dev:server": "tsx watch server/src/index.ts",
     "docker:build:amd64": "docker buildx build --platform linux/amd64 -t rezeptindex:latest --load .",
     "docker:save": "docker save rezeptindex:latest | gzip > rezeptindex.tar.gz"
   },
   "devDependencies": {
-    "concurrently": "^10.0.7"
+    "concurrently": "^10.0.7",
+    "tsx": "^4.23.15"
   }
 }

@@ -2,7 +2,6 @@ FROM node:24-alpine AS build
 RUN apk add --no-cache python3 make g++
 WORKDIR /app
 COPY package.json package-lock.json ./
-COPY scripts/package.json scripts/
 COPY server/package.json server/
 COPY web/package.json web/
 RUN npm ci

@@ -1,8 +1,8 @@
 node_modules
 dist
-server/data/
-data/
+/data/
 *.db
 .superpowers/
 *.tsbuildinfo
 *.tar.gz
+*.db-*

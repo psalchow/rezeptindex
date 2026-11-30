@@ -4,20 +4,13 @@ Rezeptsammlung als Progressive Web App (Neuschreibung der alten Ionic-App). Fast
 
 ## Voraussetzungen
 
-- Node.js 24 und npm (lokale Entwicklung, Datenimport)
+- Node.js 24 und npm (lokale Entwicklung)
 - Docker (Image bauen bzw. betreiben)
 - Für den Betrieb auf einer Synology: DSM mit Container Manager
 
-## Datenimport
+## Rezeptdaten
 
-Die Rezeptdaten und Bilder der alten App werden einmalig importiert:
-
-```bash
-npm install
-npm run import -- /Pfad/zur/alten/App
-```
-
-Ergebnis: `server/data/` (`recipes.json`, `images/full`, `images/thumb`, `icon.png`). Das Verzeichnis ist nicht im Git, wird aber ins Docker-Image eingebaut. Es muss vor dem Image-Build vorhanden sein.
+Rezepte und Bilder liegen fest im Repo unter `server/data/` (`recipes.json`, `images/full`, `images/thumb`). Sie wurden einmalig aus der alten Ionic-App übernommen und werden ins Docker-Image eingebaut.
 
 ## Lokale Entwicklung
 
@@ -67,7 +60,7 @@ In DSM: Container Manager -> Image -> Hinzufügen/Importieren -> `rezeptindex.ta
 
 ### Variante B: direkt auf der Synology bauen
 
-Repo (inkl. `server/data/`, das nicht im Git liegt) in einen Ordner der Synology kopieren. Container Manager -> Projekt -> Erstellen, Pfad = Repo-Ordner, vorhandene `docker-compose.yml` verwenden. Der Build läuft dann auf der Synology.
+Repo in einen Ordner der Synology kopieren. Container Manager -> Projekt -> Erstellen, Pfad = Repo-Ordner, vorhandene `docker-compose.yml` verwenden. Der Build läuft dann auf der Synology.
 
 ## Offline
 
