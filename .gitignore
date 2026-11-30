@@ -9,3 +9,4 @@ dist
 /server/data/
 /recipes/
 .DS_Store
+/docs/superpowers/
