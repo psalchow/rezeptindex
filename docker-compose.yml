@@ -8,6 +8,8 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - ./data:/data
+      # Rezepte + Bilder (recipes.json, images/full, images/thumb), nur lesend
+      - ./recipes:/recipes:ro
     environment:
       COOKIE_SECURE: "true"
       # Anzahl Reverse-Proxy-Hops (Standard 1)

@@ -14,7 +14,15 @@ try {
   )
   process.exit(1)
 }
-const store = RecipeStore.fromFile(join(config.dataDir, 'recipes.json'))
+let store: RecipeStore
+try {
+  store = RecipeStore.fromFile(join(config.dataDir, 'recipes.json'))
+} catch (err) {
+  console.error(
+    `DATA_DIR ${config.dataDir}: recipes.json nicht lesbar – Rezeptdaten mounten (${(err as Error).message})`,
+  )
+  process.exit(1)
+}
 const app = await buildApp({ config, db, store, logger: true })
 await app.listen({ host: '0.0.0.0', port: config.port })
 

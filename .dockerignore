@@ -10,3 +10,5 @@ docs
 /data
 *.db
 *.db-*
+server/data
+recipes

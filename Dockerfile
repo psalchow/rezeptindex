@@ -15,7 +15,7 @@ RUN rm -rf node_modules && npm ci --omit=dev -w server
 FROM node:24-alpine AS runtime
 ENV NODE_ENV=production \
     DB_PATH=/data/rezeptindex.db \
-    DATA_DIR=/app/server/data \
+    DATA_DIR=/recipes \
     WEB_DIST=/app/web/dist \
     PORT=3000
 WORKDIR /app
@@ -24,7 +24,6 @@ COPY server/package.json server/
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/server/dist server/dist
 COPY --from=build /app/web/dist web/dist
-COPY server/data server/data
 RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 3000

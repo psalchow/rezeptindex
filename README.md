@@ -10,7 +10,18 @@ Rezeptsammlung als Progressive Web App (Neuschreibung der alten Ionic-App). Fast
 
 ## Rezeptdaten
 
-Rezepte und Bilder liegen fest im Repo unter `server/data/` (`recipes.json`, `images/full`, `images/thumb`). Sie wurden einmalig aus der alten Ionic-App übernommen und werden ins Docker-Image eingebaut.
+Rezepte und Bilder sind nicht im Git und nicht im Docker-Image. Sie werden von außen bereitgestellt (Verzeichnis `DATA_DIR`) mit dieser Struktur:
+
+```
+recipes.json
+images/full/<bild>.jpg
+images/thumb/<bild>.jpg
+```
+
+- Lokal: Standard ist `server/data/` (per `.gitignore` ausgeschlossen); Daten dorthin kopieren oder `DATA_DIR` setzen.
+- Docker: Das Compose-File mountet `./recipes` nur lesend nach `/recipes` (`DATA_DIR=/recipes`). Der Ordner muss für uid 1000 lesbar sein.
+
+Fehlt `recipes.json`, beendet sich der Server mit einer Fehlermeldung. Nach Änderungen an den Daten den Container neu starten (Rezepte werden beim Start geladen).
 
 ## Lokale Entwicklung
 
@@ -37,7 +48,9 @@ Image bauen und starten:
 docker compose up -d --build
 ```
 
-Vor dem ersten Start muss der Datenordner existieren und dem Container-User (uid 1000, `node`) gehören:
+Vor dem ersten Start die Rezeptdaten nach `./recipes` kopieren (siehe [Rezeptdaten](#rezeptdaten)), z. B. `cp -R server/data/recipes.json server/data/images recipes/`.
+
+Außerdem muss der Datenordner existieren und dem Container-User (uid 1000, `node`) gehören:
 
 ```bash
 mkdir -p data && chown 1000:1000 data
@@ -56,11 +69,11 @@ npm run docker:build:amd64   # docker buildx build --platform linux/amd64 ... --
 npm run docker:save          # erzeugt rezeptindex.tar.gz
 ```
 
-In DSM: Container Manager -> Image -> Hinzufügen/Importieren -> `rezeptindex.tar.gz` wählen. Danach Container bzw. Projekt (Compose) mit dem `docker-compose.yml` aus diesem Repo anlegen und mit `docker compose up -d --no-build` starten (sonst baut Compose das Image neu; alternativ die `build: .`-Zeile entfernen) (Port 3000, Volume `/data` auf einen Ordner, `COOKIE_SECURE=true`).
+In DSM: Container Manager -> Image -> Hinzufügen/Importieren -> `rezeptindex.tar.gz` wählen. Danach Container bzw. Projekt (Compose) mit dem `docker-compose.yml` aus diesem Repo anlegen und mit `docker compose up -d --no-build` starten (sonst baut Compose das Image neu; alternativ die `build: .`-Zeile entfernen) (Port 3000, Volume `/data` auf einen Ordner, Volume `/recipes` nur lesend auf den Ordner mit den Rezeptdaten, `COOKIE_SECURE=true`).
 
 ### Variante B: direkt auf der Synology bauen
 
-Repo in einen Ordner der Synology kopieren. Container Manager -> Projekt -> Erstellen, Pfad = Repo-Ordner, vorhandene `docker-compose.yml` verwenden. Der Build läuft dann auf der Synology.
+Repo in einen Ordner der Synology kopieren und die Rezeptdaten in dessen Unterordner `recipes/` legen. Container Manager -> Projekt -> Erstellen, Pfad = Repo-Ordner, vorhandene `docker-compose.yml` verwenden. Der Build läuft dann auf der Synology.
 
 ## Offline
 

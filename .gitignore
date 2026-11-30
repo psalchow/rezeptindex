@@ -6,3 +6,6 @@ dist
 *.tsbuildinfo
 *.tar.gz
 *.db-*
+/server/data/
+/recipes/
+.DS_Store
