@@ -22,7 +22,7 @@ function parseHops(v: string | undefined): number {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     port: Number(env.PORT) || 3000,
-    dbPath: env.DB_PATH || (env.NODE_ENV === 'production' ? '/data/rezeptindex.db' : './data/rezeptindex.db'),
+    dbPath: env.DB_PATH || (env.NODE_ENV === 'production' ? '/data/rezeptindex.db' : resolve(pkgRoot, '../data/rezeptindex.db')),
     dataDir: env.DATA_DIR || resolve(pkgRoot, 'data'),
     webDist: env.WEB_DIST || resolve(pkgRoot, '../web/dist'),
     cookieSecure: env.COOKIE_SECURE !== 'false',

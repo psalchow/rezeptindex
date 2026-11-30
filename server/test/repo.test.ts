@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mkdtempSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type Database from 'better-sqlite3'
 import { openDb } from '../src/db.js'
 import { loadConfig } from '../src/config.js'
@@ -39,6 +40,11 @@ describe('loadConfig', () => {
     expect(c.cookieSecure).toBe(true)
     expect(c.trustProxy).toBe(1)
     expect(c.dataDir.endsWith('server/data')).toBe(true)
+  })
+  it('Default-DB-Pfad ist absolut (Repo-Root data/), unabhängig vom cwd', () => {
+    const c = loadConfig({})
+    expect(isAbsolute(c.dbPath)).toBe(true)
+    expect(c.dbPath).toBe(resolve(dirname(fileURLToPath(import.meta.url)), '../../data/rezeptindex.db'))
   })
   it('Env überschreibt', () => {
     const c = loadConfig({ PORT: '8080', DB_PATH: '/x/db', DATA_DIR: '/d', WEB_DIST: '/w', COOKIE_SECURE: 'false' })
