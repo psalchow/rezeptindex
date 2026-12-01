@@ -17,5 +17,6 @@
   "devDependencies": {
     "concurrently": "^10.0.7",
     "tsx": "^4.23.15"
-  }
+  },
+  "version": "1.0.0"
 }
